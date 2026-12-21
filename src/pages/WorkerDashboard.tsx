@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import {
   AlertTriangle,
   ArrowDownToLine,
@@ -15,6 +15,7 @@ import Modal from '../components/Modal';
 import { useToast } from '../components/Toast';
 import { usePensionStore } from '../store/PensionStore';
 import { useWallet } from '../store/WalletStore';
+import { getFiatRate } from '../lib/stellar';
 import { useNow } from '../lib/useNow';
 import { FX_NOTE, QUICK_AMOUNTS, type EntryType, type Worker } from '../data/demo';
 import {
@@ -99,6 +100,31 @@ export default function WorkerDashboard() {
   const [lockDraft, setLockDraft] = useState('keep');
 
   const [monthlyIncome, setMonthlyIncome] = useState(1200);
+  const [liveFx, setLiveFx] = useState<{
+    rate: number;
+    source: 'reflector' | 'demo';
+    updatedAt: number | null;
+  }>({ rate: 0.92, source: 'demo', updatedAt: null });
+
+  useEffect(() => {
+    if (!live) return;
+    let cancelled = false;
+    getFiatRate('EUR')
+      .then((result) => {
+        if (cancelled) return;
+        if (result) {
+          setLiveFx({ rate: result.rate, source: 'reflector', updatedAt: result.updatedAt });
+        } else {
+          setLiveFx({ rate: 0.92, source: 'demo', updatedAt: null });
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setLiveFx({ rate: 0.92, source: 'demo', updatedAt: null });
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [live]);
 
   const liveWorker: Worker | null =
     live && wallet.liveState && wallet.address
@@ -108,7 +134,7 @@ export default function WorkerDashboard() {
           role: 'Connected worker',
           city: 'Stellar testnet',
           currency: 'EUR',
-          fxRate: 0.92,
+          fxRate: liveFx.rate,
           ratePct: wallet.liveState.rateBps / 100,
           unlockAt: wallet.liveState.unlockAt,
           account: shortAddress(wallet.address),
@@ -361,7 +387,15 @@ export default function WorkerDashboard() {
               <span className="passbook__label">Retirement vault</span>
               <strong className="passbook__amount">{formatMoney(balance)}</strong>
               <span className="passbook__local">
-                ≈ {localBalance} <em>· demo FX{live ? ' (oracle next)' : ''}</em>
+                ≈ {localBalance}{' '}
+                <em>
+                  ·{' '}
+                  {live
+                    ? liveFx.source === 'reflector'
+                      ? 'Reflector FX'
+                      : 'demo FX fallback'
+                    : 'demo FX'}
+                </em>
               </span>
             </div>
 
@@ -429,7 +463,13 @@ export default function WorkerDashboard() {
               <div className="stat-card">
                 <span className="stat-card__label">Local value</span>
                 <strong className="stat-card__value stat-card__value--small">{localBalance}</strong>
-                <span className="stat-card__note">{FX_NOTE}</span>
+                <span className="stat-card__note">
+                  {live
+                    ? liveFx.source === 'reflector' && liveFx.updatedAt
+                      ? `Reflector fiat oracle · updated ${formatDateTime(liveFx.updatedAt)}`
+                      : 'Reflector unavailable · demo FX fallback'
+                    : FX_NOTE}
+                </span>
               </div>
             </div>
 

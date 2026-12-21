@@ -4,7 +4,7 @@
 **Version:** v0.1 preview  
 **Date:** 20 December 2026  
 **Hackathon:** Stellar Hacks: Full Orbit  
-**Status:** Frontend demo + live testnet mode built; Soroban contracts + faucet deployed on Stellar testnet (26 tests pass); Reflector FX, event indexer, and frontend tests are next.
+**Status:** Frontend demo + live testnet mode + Reflector FX + automated tests built; Soroban contracts + faucet deployed on Stellar testnet (26 contract tests, 18 unit, 4 e2e); event indexer, passkeys, and DoraHacks submission are next.
 
 ---
 
@@ -190,10 +190,10 @@ No product combines all four:
 | FR-16 | Responsive layouts, loading/empty/error/success/disabled states | Must | Built |
 | FR-17 | Soroban PensionRouter + PensionVault + test token deployed on testnet | Must | Built (testnet, 26 tests) |
 | FR-18 | UI actions broadcast real Stellar transactions and show tx hashes | Must | Built (live mode) |
-| FR-19 | Local-currency value from Reflector fiat oracle | Should | Next |
+| FR-19 | Local-currency value from Reflector fiat oracle | Should | Built (live mode) |
 | FR-20 | Passkey / smart-account onboarding | Could | Roadmap |
 | FR-21 | Event indexer for full history | Could | Roadmap |
-| FR-22 | Automated unit, contract, and e2e tests | Must | Partial (26 contract tests pass; frontend tests next) |
+| FR-22 | Automated unit, contract, and e2e tests | Must | Built (26 contract + 18 unit + 4 e2e) |
 
 ---
 
@@ -272,7 +272,7 @@ No product combines all four:
 
 ## 12. Roadmap
 
-1. **v0.2/v0.3 — mostly done** — contracts + tests + testnet deploy + faucet **done** (26 tests, IDs/tx hashes published); frontend live mode wired **done**; Reflector FX + event indexer + frontend tests **next**.
+1. **v0.2–v0.4 — done** — contracts + tests + testnet deploy + faucet (26 tests); frontend live mode wired; Reflector FX; 18 unit + 4 e2e tests. Next: event indexer, passkeys, DoraHacks submission.
 2. **v0.3** — event indexer, passkey/smart accounts, platform onboarding.
 3. **v0.4** — audit, mainnet readiness, optional yield with disclosure.
 

@@ -4,9 +4,9 @@
 
 PensionRail is a portable micro-pension for gig workers, freelancers, and the platforms that pay them. Every payment routed through PensionRail automatically splits a slice into a non-custodial retirement vault on Stellar — before the money reaches the wallet. Platforms can add a match. Workers get a passbook that belongs to them, not to an employer or a bank.
 
-> **Status:** v0.3 wiring — frontend demo mode + live Stellar testnet mode + deployed Soroban contracts.  
+> **Status:** v0.4 — frontend demo + live Stellar testnet mode + deployed contracts + Reflector FX + automated frontend tests.  
 > **Testnet contracts:** token `CBMFAEK6K2TXCVQFUF7DPVCV7LBJGFID2NFQZPXARNBFNJG3H2BHYKD4` · vault `CABKGIPASSPL5GJMZ2IWI7JV6WVUGYRKQMYC4UG2FCEKVSJSSZYNE5HS` · router `CBINZESNBQE4L6VYGH5AG2JLBIJTSPK3FS273WBDP6R2PK2PNZBZU35H` · faucet `CARXETAROEZLQZJABPGW7GFHADTZFOVY44VJT2GUUYHKBL5MCMD6EWXF`  
-> **UI:** demo mode by default; click **Connect testnet** to switch to live on-chain reads/writes, wallet signing, real tx links, and the 100 prUSD faucet. Reflector FX and automated frontend tests are next.  
+> **UI:** demo mode by default; click **Connect testnet** for live on-chain reads/writes, wallet signing, real tx links, the 100 prUSD faucet, and Reflector fiat FX. 26 contract tests + 18 unit tests + 4 Playwright e2e tests pass.  
 > **Hackathon:** Stellar Hacks: Full Orbit (submission deadline: 29 Dec 2026, 20:00 UTC).
 
 ---
@@ -78,17 +78,18 @@ PensionRail puts the retirement split at the payment rail itself.
 - **26 contract tests pass** (4 faucet, 7 router, 12 vault, 3 token), including unauthorized-caller checks.
 - **Live testnet smoke flow verified:** set rate, set unlock, router pay, platform match, emergency withdrawal, faucet claim; balances reconcile.
 - **Frontend live mode implemented:** `Connect testnet` (Albedo / Varial-Freighter / xBull / Lobstr / Rabet) switches worker and platform dashboards to on-chain reads and wallet-signed transactions with real tx links; demo mode remains the default. Faucet button claims 100 prUSD / 24h.
+- **Reflector fiat FX wired in live mode:** EUR/GBP etc. read from Reflector’s testnet fiat oracle with `decimals()`, timestamp freshness check (6h max), source + last-updated display, and labelled demo-FX fallback when unavailable.
+- **Automated frontend tests:** 18 Vitest unit tests + 4 Playwright e2e tests pass (landing/docs, worker flow, platform flow, mobile overflow).
 - Contract IDs, wasm hashes, identities, and tx hashes: [Testnet deployment](#testnet-deployment-stellar-testnet) and [`contracts/deployments/testnet.json`](./contracts/deployments/testnet.json).
 
 ## What is still next
 
 This is important for judges and contributors:
 
-- **No live FX oracle yet.** Live-mode local-currency values still use labelled demo FX rates; Reflector wiring is next.
-- **No normal-withdraw testnet smoke test yet.** Emergency withdrawal is verified on testnet; normal withdrawal after unlock is covered by contract tests but not yet clicked through on testnet.
 - **No event indexer yet.** Live-mode ledger shows actions from this browser; full on-chain history needs an indexer.
-- **No passkey/smart-account onboarding yet.** Planned after wiring.
-- **No automated frontend test suite yet.** `npm run build` + manual checklist are the current frontend gates; `cargo test` covers contracts.
+- **Normal-withdraw testnet smoke test** is covered by contract tests and e2e demo flow, but should still be clicked through once with a live wallet (set 1-minute unlock, wait, withdraw).
+- **No passkey/smart-account onboarding yet.** Planned next.
+- **Bundle size:** wallet kit makes the JS bundle ~1.2 MB (~310 KB gzip); route-level code splitting is a polish item.
 - **No audit/mainnet.** Testnet only, unaudited, no real funds.
 
 ---
@@ -226,6 +227,10 @@ pensionrail/
 ├── package.json
 ├── package-lock.json
 ├── vite.config.ts
+├── vitest.config.ts
+├── playwright.config.ts
+├── vercel.json
+├── e2e/pensionrail.spec.ts
 ├── tsconfig.json / tsconfig.app.json / tsconfig.node.json
 ├── src/
 │   ├── main.tsx
@@ -310,6 +315,8 @@ Current gates:
 
 ```bash
 npm run build
+npm test
+npm run test:e2e
 ```
 
 ```powershell
@@ -319,9 +326,10 @@ cargo +stable-x86_64-pc-windows-gnu test
 ```
 
 - **Contracts:** 26 tests passed (4 faucet, 7 router, 12 vault, 3 token), including unauthorized-caller checks.
-- **Testnet smoke flow:** verified end-to-end with the transactions linked above; balances reconcile.
-- **Frontend:** `npm run build` passes; verified with headless Chrome screenshots at desktop (1440px) and mobile (390px iframe) widths for landing, documentation, worker, and platform pages. Live-mode reads/writes were verified with `@stellar/stellar-sdk` scripts against testnet (`balance`, `quote`, `prepareTransaction` → sign → send `set_rate`).
-- **Not yet automated:** frontend interactions have no Vitest/Playwright suite yet; full manual matrix and planned tests are in [`6.testing.md`](./6.testing.md).
+- **Testnet smoke flow:** verified end-to-end with the transactions linked above; balances reconcile. Reflector testnet fiat oracle read verified (`base = USD`, `decimals = 14`, EUR/GBP prices + timestamps).
+- **Frontend unit tests:** 18 Vitest tests pass (`pension.ts`, `format.ts`, `symbol.ts`).
+- **Frontend e2e:** 4 Playwright tests pass (landing → docs, worker demo flow, platform demo flow, 390px mobile overflow check).
+- **Frontend build:** `npm run build` passes; live-mode reads/writes verified with `@stellar/stellar-sdk` scripts against testnet (`balance`, `quote`, `prepareTransaction` → sign → send `set_rate`).
 
 ---
 
@@ -332,14 +340,15 @@ cargo +stable-x86_64-pc-windows-gnu test
 - React Router, Lucide icons, Google Fonts, browser `localStorage` (demo mode).
 - **Stellar testnet contracts deployed:** test token `prUSD`, PensionVault, PensionRouter, PensionFaucet (IDs above).
 - **Frontend live mode:** `@stellar/stellar-sdk` 17.x + `@creit.tech/stellar-wallets-kit` 2.8.0 (Albedo, Varial/Freighter, xBull, Lobstr, Rabet); live reads, signed writes, tx links, faucet claim.
+- **Reflector fiat oracle (testnet):** live-mode local-currency display reads the fiat exchange-rate feed with decimals + staleness checks and demo fallback.
+- **Tests:** Vitest 18 + Playwright 4 + Cargo 26.
 - Stellar CLI 30.1.0, Soroban Rust SDK 30.x, Protocol 30 testnet.
 
 **Next (not wired yet):**
 
-- **Reflector fiat oracle** on Stellar testnet (address from official Stellar oracle docs; verify before use).
 - Event indexer for full live ledger history.
 - **Smart Account Kit** passkeys.
-- Automated frontend tests (Vitest/Playwright).
+- Route-level code splitting for the wallet bundle.
 
 Details and addresses: [`7.integration.md`](./7.integration.md).
 
@@ -358,7 +367,7 @@ Details and addresses: [`7.integration.md`](./7.integration.md).
 ## Roadmap
 
 1. **Done — contracts and testnet:** built `PensionRouter`, `PensionVault`, test token `prUSD`, and `PensionFaucet`; 26 Rust/Soroban tests pass; deployed to Stellar testnet with contract IDs and transaction hashes published above and in `contracts/deployments/testnet.json`.
-2. **Done (core) — wire the UI:** `src/lib/stellar.ts` + `WalletStore` + live worker/platform modes; wallet signing, real tx hashes/explorer links, faucet claim. Remaining: Reflector fiat oracle read and automated frontend tests.
+2. **Done — live UI + Reflector + tests:** `src/lib/stellar.ts` + `WalletStore` + live worker/platform modes; wallet signing, real tx hashes/explorer links, faucet claim, Reflector fiat FX with staleness/fallback, Vitest + Playwright tests.
 3. **Then — onboarding and data:** event indexer, passkey/smart-account onboarding with policies, platform onboarding.
 4. **Later — production readiness:** external audit, mainnet readiness, and only then consider opt-in yield integrations with clear disclosure.
 
@@ -389,7 +398,9 @@ Details and addresses: [`7.integration.md`](./7.integration.md).
 - [x] Contracts deployed on Stellar testnet with contract IDs / transaction hashes (see [Testnet deployment](#testnet-deployment-stellar-testnet))
 - [x] Contract tests pass (26 tests)
 - [x] Frontend actions wired to real contract transactions in live mode (demo mode remains default)
-- [ ] Reflector FX oracle + automated frontend tests (Vitest/Playwright) — **next step**
+- [x] Reflector FX oracle wired in live mode (staleness + fallback)
+- [x] Automated frontend tests (18 Vitest + 4 Playwright)
+- [ ] DoraHacks submission form + optional demo video — **next step**
 
 ---
 

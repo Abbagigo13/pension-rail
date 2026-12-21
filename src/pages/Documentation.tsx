@@ -57,9 +57,9 @@ const DOC_FEATURES: {
   {
     icon: Globe2,
     title: 'Local-currency view',
-    copy: 'Balances are shown in a local currency. The preview uses labelled demo FX rates; the live app will read Reflector’s fiat oracle on testnet.',
-    status: 'Reflector next',
-    tone: 'next',
+    copy: 'Balances are shown in a local currency. Demo mode uses labelled demo FX; live mode reads Reflector’s fiat oracle on testnet with staleness and fallback.',
+    status: 'Reflector live',
+    tone: 'built',
   },
   {
     icon: Lock,
@@ -146,7 +146,7 @@ export default function Documentation() {
             <span>Documentation</span>
           </div>
           <p className="eyebrow">
-            <BookOpen size={14} aria-hidden="true" /> Documentation · v0.3 live testnet mode
+            <BookOpen size={14} aria-hidden="true" /> Documentation · v0.4 live testnet + Reflector FX
           </p>
           <h1 className="display">
             Everything in PensionRail — including what is <em>not built yet</em>.
@@ -157,7 +157,7 @@ export default function Documentation() {
           </p>
           <div className="docs-hero__meta">
             <span>Last updated · 21 Dec 2026</span>
-            <span>Status · demo mode + live testnet mode</span>
+            <span>Status · demo + live testnet + Reflector FX + tests</span>
             <span>Contracts + faucet · deployed on Stellar testnet</span>
           </div>
           <div className="docs-hero__actions">
@@ -187,11 +187,12 @@ export default function Documentation() {
             </nav>
             <div className="docs-toc__card">
               <p className="eyebrow">Preview status</p>
-              <strong>v0.3 · Live mode wired</strong>
+              <strong>v0.4 · Live + Reflector + tests</strong>
               <p>
-                Demo mode is the default. Click “Connect testnet” in the app header for live
-                on-chain reads/writes, wallet signing, tx links, and the 100 prUSD faucet. Reflector
-                FX and automated frontend tests are next.
+                Demo mode is the default. Click “Connect testnet” for live on-chain reads/writes,
+                wallet signing, tx links, the 100 prUSD faucet, and Reflector fiat FX. 26 contract
+                tests, 18 unit tests, and 4 Playwright tests pass. Event indexer and passkeys are
+                next.
               </p>
               <Link className="text-link" to="/worker">
                 Open the passbook <ArrowRight size={13} aria-hidden="true" />
@@ -219,15 +220,16 @@ export default function Documentation() {
               </p>
 
               <div className="doc-callout doc-callout--accent">
-                <strong>Current status — contracts deployed, live testnet mode wired, demo default.</strong>
+                <strong>Current status — contracts deployed, live mode + Reflector FX + tests wired.</strong>
                 <p>
                   PensionRouter, PensionVault, the prUSD test token, and PensionFaucet are
-                  implemented, covered by 26 passing tests, and deployed on Stellar testnet. Contract
-                  IDs and transaction hashes are listed below and in
+                  implemented, covered by 26 passing contract tests, and deployed on Stellar testnet.
+                  Contract IDs and transaction hashes are listed below and in
                   contracts/deployments/testnet.json. The worker and platform dashboards keep a
                   clearly labelled demo mode and switch to live on-chain reads/writes when you click
-                  “Connect testnet” in the header. Reflector FX, an event indexer, and automated
-                  frontend tests are next. No real funds are involved.
+                  “Connect testnet” in the header; live mode reads Reflector’s fiat oracle with
+                  staleness and fallback. 18 Vitest unit tests and 4 Playwright e2e tests pass. An
+                  event indexer and passkey onboarding are next. No real funds are involved.
                 </p>
               </div>
 
@@ -308,9 +310,16 @@ export default function Documentation() {
                     <tr>
                       <td>Reflector FX oracle</td>
                       <td>
-                        <span className="status status--next">Next</span>
+                        <span className="status status--built">Built</span>
                       </td>
-                      <td>Replace labelled demo FX rates with the testnet fiat oracle.</td>
+                      <td>Live mode reads testnet fiat feed; 6h staleness check; source/time; demo fallback.</td>
+                    </tr>
+                    <tr>
+                      <td>Automated frontend tests</td>
+                      <td>
+                        <span className="status status--built">Built</span>
+                      </td>
+                      <td>18 Vitest unit tests + 4 Playwright e2e tests passing.</td>
                     </tr>
                     <tr>
                       <td>Passkey / smart accounts</td>
@@ -763,9 +772,10 @@ export default function Documentation() {
               <h3>Amounts and decimals</h3>
               <p className="body-copy">
                 The preview stores amounts as integer USD cents to avoid floating-point drift. The
-                on-chain token will use the SEP-41 token’s 7-decimal units; conversion happens at the
-                UI and contract boundary. The local-currency value is display-only and uses labelled
-                demo FX rates until Reflector is wired.
+                on-chain token uses the SEP-41 token’s 7-decimal units; conversion happens at the
+                UI and contract boundary. The local-currency value is display-only: demo mode uses
+                labelled demo FX; live mode reads Reflector’s testnet fiat oracle with a 6-hour
+                staleness check and labelled demo fallback.
               </p>
             </section>
 
@@ -874,16 +884,21 @@ npm run preview
               <pre className="doc-code">
                 <code>{`cd contracts
 $env:RUSTFLAGS='-C link-arg=-Wl,--exclude-all-symbols'
-cargo +stable-x86_64-pc-windows-gnu test      # 22 passed
+cargo +stable-x86_64-pc-windows-gnu test      # 26 passed
 $env:STELLAR_CLI_VERSION='30.1.0'
 cargo +stable-x86_64-pc-windows-gnu build --target wasm32v1-none --release`}</code>
               </pre>
               <p className="body-copy">
                 The frontend live mode is wired to these contracts: click “Connect testnet” in the
                 app header, then worker and platform actions read/write on-chain with wallet signing
-                and real tx links. Live mode also includes a faucet button for 100 test prUSD / 24h.
-                Reflector FX and automated frontend tests are next.
+                and real tx links. Live mode includes a faucet button for 100 test prUSD / 24h and
+                Reflector fiat FX with staleness/fallback. Automated tests:
               </p>
+              <pre className="doc-code">
+                <code>{`npm run build
+npm test          # 18 Vitest tests
+npm run test:e2e  # 4 Playwright tests (Chrome channel)`}</code>
+              </pre>
             </section>
 
             <section id="security" className="doc-section">
@@ -892,34 +907,34 @@ cargo +stable-x86_64-pc-windows-gnu build --target wasm32v1-none --release`}</co
                 What is enforced now. What is <em>promised next</em>.
               </h2>
               <p className="body-copy">
-                A hackathon preview should be honest about its trust boundaries. Today the rules are
-                enforced in the frontend store with local demo data; next they move into Soroban
-                contracts.
+                A hackathon preview should be honest about its trust boundaries. Demo mode runs in the
+                frontend store; live mode signs real transactions against the deployed testnet
+                contracts, which enforce the rules on-chain.
               </p>
 
               <div className="doc-cols">
                 <div className="doc-card">
-                  <span className="doc-card__label">Enforced in the preview</span>
+                  <span className="doc-card__label">Enforced on-chain (testnet)</span>
                   <h3>Rules that already work.</h3>
                   <ul className="doc-list doc-list--tight">
-                    <li>Income split math and integer-cent accounting.</li>
-                    <li>Vault balance checks before withdrawal.</li>
-                    <li>Unlock-date check for normal withdrawals.</li>
-                    <li>10% penalty on emergency withdrawals.</li>
-                    <li>Input validation and error states in every form.</li>
-                    <li>Local persistence and a one-click demo reset.</li>
+                    <li>Worker authorization on rate, unlock, and withdrawals.</li>
+                    <li>Router-enforced split at payment time.</li>
+                    <li>Vault-held funds with no custodian or admin withdraw.</li>
+                    <li>Unlock date and 10% emergency penalty in contract code.</li>
+                    <li>Checked arithmetic, rate clamp, and balance checks.</li>
+                    <li>Events + 26 passing contract tests including unauthorized callers.</li>
                   </ul>
                 </div>
                 <div className="doc-card">
-                  <span className="doc-card__label">Planned on-chain enforcement</span>
-                  <h3>Rules that move into Soroban.</h3>
+                  <span className="doc-card__label">Still next</span>
+                  <h3>Gaps before production.</h3>
                   <ul className="doc-list doc-list--tight">
-                    <li>Worker authorization on vault actions.</li>
-                    <li>Router-enforced split at payment time.</li>
-                    <li>Vault-held funds with no custodian.</li>
-                    <li>Unlock date and emergency penalty in contract code.</li>
-                    <li>Event history for contributions, matches, withdrawals.</li>
-                    <li>Checked arithmetic and contract tests before testnet.</li>
+                    <li>Event indexer for full live history.</li>
+                    <li>Passkey / smart-account onboarding.</li>
+                    <li>Normal-withdraw live wallet smoke test.</li>
+                    <li>External audit and mainnet readiness.</li>
+                    <li>Route-level code splitting for wallet bundle.</li>
+                    <li>No real funds or investment promises.</li>
                   </ul>
                 </div>
               </div>
@@ -929,11 +944,11 @@ cargo +stable-x86_64-pc-windows-gnu build --target wasm32v1-none --release`}</co
                 <p>
                   Demo mode uses local data; live mode broadcasts real Stellar testnet transactions
                   signed by your wallet. No real funds are involved. Contracts are deployed on
-                  Stellar testnet and unaudited. Live-mode local-currency values still use labelled
-                  demo FX rates, not live oracle data. Live ledger entries are stored in this
-                  browser until an event indexer exists. There is no passkey or smart-account
-                  onboarding yet. The preview does not invest funds, promise returns, or provide
-                  financial advice.
+                  Stellar testnet and unaudited. Live-mode local-currency values read Reflector’s
+                  testnet fiat oracle with a 6h staleness check, falling back to labelled demo FX if
+                  unavailable. Live ledger entries are stored in this browser until an event indexer
+                  exists. There is no passkey or smart-account onboarding yet. The preview does not
+                  invest funds, promise returns, or provide financial advice.
                 </p>
               </div>
 
@@ -983,11 +998,11 @@ cargo +stable-x86_64-pc-windows-gnu build --target wasm32v1-none --release`}</co
                 <li className="doc-step">
                   <span className="doc-step__num">02</span>
                   <div>
-                    <h4>Next — Reflector, indexer, and tests</h4>
+                    <h4>Next — indexer, passkeys, and submission</h4>
                     <p>
-                      Read Reflector’s fiat oracle with staleness handling, add an event indexer for
-                      full live history, add Vitest/Playwright frontend tests, and smoke-test normal
-                      withdrawal on testnet. Then prototype passkey / smart-account onboarding.
+                      Reflector FX and Vitest/Playwright tests are done. Next: add an event indexer
+                      for full live history, smoke-test normal withdrawal on testnet with a live
+                      wallet, submit on DoraHacks, and prototype passkey / smart-account onboarding.
                     </p>
                   </div>
                 </li>
@@ -1013,7 +1028,9 @@ cargo +stable-x86_64-pc-windows-gnu build --target wasm32v1-none --release`}</co
                   tests pass; deployed to Stellar testnet with verified pay, match, and emergency
                   withdrawal transactions. v0.3 live mode: PensionFaucet deployed and funded (26
                   tests pass); frontend wallet connection, live reads/writes, real tx links, and
-                  faucet claim wired. Reflector FX, event indexer, and frontend tests are next.
+                  faucet claim wired. v0.4: Reflector fiat FX in live mode (staleness + fallback),
+                  18 Vitest unit tests + 4 Playwright e2e tests passing. Event indexer, passkeys,
+                  and DoraHacks submission are next.
                 </p>
               </div>
             </section>

@@ -16,6 +16,7 @@ import { VarialModule } from '@creit.tech/stellar-wallets-kit/modules/varial';
 import { xBullModule } from '@creit.tech/stellar-wallets-kit/modules/xbull';
 import { LobstrModule } from '@creit.tech/stellar-wallets-kit/modules/lobstr';
 import { RabetModule } from '@creit.tech/stellar-wallets-kit/modules/rabet';
+import { sanitizeSymbol } from './symbol';
 
 const env = import.meta.env;
 
@@ -59,10 +60,24 @@ export interface TxResult {
   pending?: boolean;
 }
 
+export interface FiatRate {
+  currency: string;
+  /** Units of this currency per 1 USD (e.g. EUR ≈ 0.934). */
+  rate: number;
+  /** USD per 1 unit of this currency (oracle quote). */
+  price: number;
+  decimals: number;
+  updatedAt: number; // epoch ms
+  source: 'reflector';
+}
+
+const MAX_FX_AGE_SECONDS = 6 * 60 * 60;
+
 const server = new rpc.Server(STELLAR_CONFIG.rpcUrl);
 
 let kitInitialized = false;
 let readAccountPromise: Promise<Account> | null = null;
+let oracleDecimalsPromise: Promise<number> | null = null;
 
 function initKit() {
   if (kitInitialized) return;
@@ -138,14 +153,7 @@ function u64Arg(value: bigint): xdr.ScVal {
 }
 
 function symbolArg(value: string): xdr.ScVal {
-  // Soroban Symbols only allow alphanumeric characters and underscores (max 32).
-  const clean =
-    value
-      .trim()
-      .replace(/[^A-Za-z0-9_]+/g, '_')
-      .replace(/^_+|_+$/g, '')
-      .slice(0, 32) || 'payout';
-  return nativeToScVal(clean, { type: 'symbol' });
+  return nativeToScVal(sanitizeSymbol(value), { type: 'symbol' });
 }
 
 async function simulateRead(contractId: string, fn: string, args: xdr.ScVal[]): Promise<unknown> {
@@ -234,6 +242,66 @@ export async function getWorkerState(address: string): Promise<ChainWorkerState>
     unlockAt: asNumber(unlockAtSec) * 1000,
     tokenBalance: toCents(tokenBalance),
   };
+}
+
+async function getOracleDecimals(): Promise<number> {
+  if (!oracleDecimalsPromise) {
+    oracleDecimalsPromise = simulateRead(STELLAR_CONFIG.reflectorId, 'decimals', [])
+      .then((value) => asNumber(value))
+      .catch((error) => {
+        oracleDecimalsPromise = null;
+        throw error;
+      });
+  }
+  return oracleDecimalsPromise;
+}
+
+export async function getFiatRate(currency: string): Promise<FiatRate | null> {
+  const code = currency.trim().toUpperCase();
+  if (code === 'USD') {
+    return {
+      currency: 'USD',
+      rate: 1,
+      price: 1,
+      decimals: 0,
+      updatedAt: Date.now(),
+      source: 'reflector',
+    };
+  }
+
+  try {
+    const decimals = await getOracleDecimals();
+    const asset = xdr.ScVal.scvVec([
+      xdr.ScVal.scvSymbol('Other'),
+      xdr.ScVal.scvSymbol(code),
+    ]);
+    const result = await simulateRead(STELLAR_CONFIG.reflectorId, 'lastprice', [asset]);
+    if (!result || typeof result !== 'object') return null;
+
+    const data = result as { price?: unknown; timestamp?: unknown };
+    if (data.price === undefined || data.timestamp === undefined) return null;
+
+    const price = asBigInt(data.price);
+    const timestamp = asNumber(data.timestamp);
+    if (price <= 0n) return null;
+
+    const nowSeconds = Math.floor(Date.now() / 1000);
+    if (nowSeconds - timestamp > MAX_FX_AGE_SECONDS) return null;
+
+    const usdPerUnit = Number(price) / 10 ** decimals;
+    if (!Number.isFinite(usdPerUnit) || usdPerUnit <= 0) return null;
+
+    return {
+      currency: code,
+      rate: 1 / usdPerUnit,
+      price: usdPerUnit,
+      decimals,
+      updatedAt: timestamp * 1000,
+      source: 'reflector',
+    };
+  } catch {
+    return null;
+  }
 }
 
 export async function getQuote(
