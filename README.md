@@ -11,6 +11,44 @@ PensionRail is a portable micro-pension for gig workers, freelancers, and the pl
 
 ---
 
+## For judges — explore the platform in 3 minutes
+
+**Live app:** https://pension-rail.vercel.app · **Docs:** https://pension-rail.vercel.app/documentation · **Repo:** https://github.com/Abbagigo13/pension-rail
+
+### Fastest path — demo mode (no wallet needed)
+1. Open `/` and scroll the landing page: problem → split calculator → how it works → architecture → FAQ. Click **Documentation** in the nav.
+2. Open `/worker` → **Simulate income** → $100 → **Add payment**. Expected: wallet +$95, vault +$5 (at 5%), balance $117.60 → $122.60, new ledger entry.
+3. Try **Settings** → unlock **1 minute (demo shortcut)** → Save, then **Emergency withdrawal** → see the 10% penalty / 90% net preview.
+4. Open `/platform` → **Pay income** for Amara with the 2% match on → see two new ledger entries and activity; return to `/worker` to see them in the passbook.
+
+### Live testnet path (real transactions)
+1. Open `/worker` → click **Connect testnet** in the header → choose **Albedo** (no install) or **Varial** (install from https://www.freighter.app/). Switch the wallet to **Testnet**.
+2. Copy your `G…` address and fund testnet XLM for fees: `https://friendbot.stellar.org/?addr=YOUR_G_ADDRESS`.
+3. Click **Get 100 test prUSD** (faucet — 100 prUSD per wallet per 24h).
+4. Worker flow: **Settings** → 5% + unlock **1 minute (demo shortcut)** → sign → **Send test payment** $50 → sign. Expected: $47.50 wallet / $2.50 vault, real tx link in the ledger. Wait for unlock → **Withdraw at unlock**; or use **Emergency withdrawal** to see 90% net / 10% penalty.
+5. Platform flow: open `/platform` (same wallet connected) → target defaults to your address; optionally paste the seeded worker `GCVDCCVVILNXUBQXFFHLJQF5BTLO5WLILQBAOZUL67TR7PFE3II62ZIG` → **Pay income** 10 prUSD with 2% match → sign pay + match → activity shows two real tx links.
+6. Click any **Tx · …** link to verify the transaction on Stellar Expert. In live worker mode the local-currency line shows **Reflector FX** with source + last-updated time (6h staleness check, demo fallback).
+
+### Contracts to verify (Stellar testnet)
+| Contract | ID |
+| --- | --- |
+| Test token `prUSD` (7 decimals) | `CBMFAEK6K2TXCVQFUF7DPVCV7LBJGFID2NFQZPXARNBFNJG3H2BHYKD4` |
+| PensionVault | `CABKGIPASSPL5GJMZ2IWI7JV6WVUGYRKQMYC4UG2FCEKVSJSSZYNE5HS` |
+| PensionRouter | `CBINZESNBQE4L6VYGH5AG2JLBIJTSPK3FS273WBDP6R2PK2PNZBZU35H` |
+| PensionFaucet (100 prUSD / 24h) | `CARXETAROEZLQZJABPGW7GFHADTZFOVY44VJT2GUUYHKBL5MCMD6EWXF` |
+
+**Verified transactions, wasm hashes, and identities:** [`contracts/deployments/testnet.json`](./contracts/deployments/testnet.json) · **Submission pack:** [`submission.md`](./submission.md).
+
+### What to look for against the rubric
+- **Working product:** live reads/writes, wallet signing, real tx links, faucet, Reflector FX; full demo mode without a wallet.
+- **Innovation:** payment-triggered portable micro-pension with platform match, emergency rules, local-currency view, and passbook.
+- **Market fit:** a specific problem for gig workers and platforms — no employer plan, no automatic trigger, no portability.
+- **Code quality:** 26 contract tests, 18 Vitest unit tests, 4 Playwright e2e tests, clear docs, honest limitations.
+
+**Honest status:** Stellar testnet only · contracts unaudited · no real funds · demo mode is local · live ledger shows this browser’s actions until an event indexer is added · no passkey onboarding yet · not financial advice.
+
+---
+
 ## The problem
 
 Gig work pays now. Retirement is a later problem — until it isn’t.
