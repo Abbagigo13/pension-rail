@@ -1,0 +1,112 @@
+{
+  "network": "testnet",
+  "rpcUrl": "https://soroban-testnet.stellar.org",
+  "networkPassphrase": "Test SDF Network ; September 2015",
+  "deployedAt": "2026-12-21",
+  "contracts": {
+    "token": {
+      "name": "PensionRail Test USD",
+      "symbol": "prUSD",
+      "decimals": 7,
+      "id": "CBMFAEK6K2TXCVQFUF7DPVCV7LBJGFID2NFQZPXARNBFNJG3H2BHYKD4",
+      "wasmHash": "b4b35c6bcdded7680dd937542eebb96b8af796609aaacbc93b2f8cbc9326965d",
+      "uploadTx": "15c59f57846fad6b8f1a00c813349e0a9698bb0eb355924366ed7b9fc4e2dce5",
+      "deployTx": "581f9096c20f80454b6e6347d99bb24fae603afe93c9157e1fdfe99129709b35"
+    },
+    "vault": {
+      "id": "CABKGIPASSPL5GJMZ2IWI7JV6WVUGYRKQMYC4UG2FCEKVSJSSZYNE5HS",
+      "wasmHash": "92c21b657379c095aa12670e8c23c97a14e9d1e235c910df768ceee765dd75f6",
+      "uploadTx": "d69f42a99bd52e1bc56522366a80ea97cb57f528056db1019bb63d395ecc5231",
+      "deployTx": "97be2b5844b14bc5d9c2c51ed27c0cfa0af0262939448051b00274c4e3625f4d"
+    },
+    "router": {
+      "id": "CBINZESNBQE4L6VYGH5AG2JLBIJTSPK3FS273WBDP6R2PK2PNZBZU35H",
+      "wasmHash": "bb709d39cb7bb582f6ce25e76facd9176bffaba5a08a51f3a4af3bde7657e6ba",
+      "uploadTx": "93d878c21180bd07aed0d5ab2c7c89b2ec2dbc61b69063cf6a5dc4888464d686",
+      "deployTx": "a1f808b7a03611dd8f02e28a50e7edbbee9798f85ec0b7986f4b7190684c68cb"
+    },
+    "faucet": {
+      "id": "CARXETAROEZLQZJABPGW7GFHADTZFOVY44VJT2GUUYHKBL5MCMD6EWXF",
+      "wasmHash": "4515afb1c2c101bd4b1439cf066e9a22b6f08b8cf766ee41f6d93bd9f3f53e9a",
+      "uploadTx": "6078cc952732dede5e0c2646b3ddccea073eebc8ecc8d8e95e437781b25344be",
+      "deployTx": "fde32613ee5ccd3879015c1b5d6336c7910dcdf07f2955a8cdbadb327ed82ea7",
+      "claimAmount": "1000000000",
+      "cooldown": 86400
+    }
+  },
+  "identities": {
+    "admin": "GDKZZ6ATJVBDFFAI3SQJ5J6LTQSIF4CM45UFJ2RYAOKM52JUZQE2L72K",
+    "platform": "GCZLJF6EVXSJLMBY7Y6KF65YN7JMDQPK73WMUJWQSCQAYLQ7IT6IHEHM",
+    "worker": "GCVDCCVVILNXUBQXFFHLJQF5BTLO5WLILQBAOZUL67TR7PFE3II62ZIG",
+    "faucetTester": "GBQ2LUVXIBWN3UJSOVVJYFDC3OGPR25JMIOXUWOOWXK2QLJUPRWDWRVI"
+  },
+  "demo": {
+    "worker": "GCVDCCVVILNXUBQXFFHLJQF5BTLO5WLILQBAOZUL67TR7PFE3II62ZIG",
+    "rateBps": 500,
+    "unlockAt": 1800437641,
+    "incomeAmount": "1000000000",
+    "incomeContribution": "50000000",
+    "incomeWallet": "950000000",
+    "matchAmount": "20000000",
+    "emergencyWithdrawAmount": "10000000",
+    "emergencyPenalty": "1000000",
+    "emergencyNet": "9000000",
+    "finalVaultBalance": "60000000",
+    "finalContributed": "50000000",
+    "finalMatched": "20000000",
+    "finalPenaltyPool": "1000000",
+    "finalWorkerTokenBalance": "959000000",
+    "finalVaultTokenBalance": "61000000",
+    "finalPlatformTokenBalance": "48980000000",
+    "finalFaucetTokenBalance": "49000000000",
+    "faucetClaimAmount": "1000000000",
+    "faucetCooldownSeconds": 86400
+  },
+  "transactions": [
+    {
+      "label": "set_router",
+      "hash": "8d85f591351e31caea02e31714879c9058334b99e687894dd52fde0750bf79ee",
+      "url": "https://stellar.expert/explorer/testnet/tx/8d85f591351e31caea02e31714879c9058334b99e687894dd52fde0750bf79ee"
+    },
+    {
+      "label": "mint platform 10000 prUSD",
+      "hash": "c68b52ffd214f7de6c7429544176f9d225f532c923e0d57afd7aa2229a24ae04",
+      "url": "https://stellar.expert/explorer/testnet/tx/c68b52ffd214f7de6c7429544176f9d225f532c923e0d57afd7aa2229a24ae04"
+    },
+    {
+      "label": "set_rate 500 bps",
+      "hash": "3aae2b2f832cf6120c99c003b65295f3ee40a22936e111d534138c51a2c10d25",
+      "url": "https://stellar.expert/explorer/testnet/tx/3aae2b2f832cf6120c99c003b65295f3ee40a22936e111d534138c51a2c10d25"
+    },
+    {
+      "label": "set_unlock",
+      "hash": "53776f8131a26ee880d6031bedc5f85fe90a74d0100d49096a15bf03b98c0910",
+      "url": "https://stellar.expert/explorer/testnet/tx/53776f8131a26ee880d6031bedc5f85fe90a74d0100d49096a15bf03b98c0910"
+    },
+    {
+      "label": "router pay 100 prUSD",
+      "hash": "7d705d4a499e50919045f481d582e2fb5c1a6b92e306ff6904fbccb965679abe",
+      "url": "https://stellar.expert/explorer/testnet/tx/7d705d4a499e50919045f481d582e2fb5c1a6b92e306ff6904fbccb965679abe"
+    },
+    {
+      "label": "platform match 2 prUSD",
+      "hash": "c75dab143f1d3f43e51cee1a2725d65588fdb020cc0759b229380ddf63380bc1",
+      "url": "https://stellar.expert/explorer/testnet/tx/c75dab143f1d3f43e51cee1a2725d65588fdb020cc0759b229380ddf63380bc1"
+    },
+    {
+      "label": "emergency withdraw 1 prUSD",
+      "hash": "5d65e6c7a3686763d87a39c4d0f2b05a36bbebd667b0f74171e6e13a22da93a7",
+      "url": "https://stellar.expert/explorer/testnet/tx/5d65e6c7a3686763d87a39c4d0f2b05a36bbebd667b0f74171e6e13a22da93a7"
+    },
+    {
+      "label": "fund faucet 5000 prUSD",
+      "hash": "d85306d6b401b2840644d07855e30f4e2f2ce7a4c64ab16f636debd4b468e9e2",
+      "url": "https://stellar.expert/explorer/testnet/tx/d85306d6b401b2840644d07855e30f4e2f2ce7a4c64ab16f636debd4b468e9e2"
+    },
+    {
+      "label": "faucet claim 100 prUSD (tester)",
+      "hash": "d9875dfbfe12e79fc1f82c336af1a5cf5a6d191697a5960f4018cf274dfbb162",
+      "url": "https://stellar.expert/explorer/testnet/tx/d9875dfbfe12e79fc1f82c336af1a5cf5a6d191697a5960f4018cf274dfbb162"
+    }
+  ]
+}

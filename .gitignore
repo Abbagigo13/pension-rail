@@ -1,0 +1,31 @@
+# Dependencies and build output
+node_modules/
+dist/
+*.tsbuildinfo
+contracts/target/
+contracts/**/target/
+contracts/**/test_snapshots/
+*.wasm
+
+# Environment and local state
+.env
+.env.*
+!.env.example
+*.local
+*.log
+
+# Keys and identity material — never commit
+*.pem
+*.key
+*.secret
+*.p12
+*.pfx
+identity/
+.stellar/
+stellar-identity/
+seed*.txt
+secret*.txt
+
+# OS noise
+.DS_Store
+Thumbs.db

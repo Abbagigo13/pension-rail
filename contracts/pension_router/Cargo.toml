@@ -1,0 +1,16 @@
+[package]
+name = "pension-router"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+soroban-sdk = "30.0.0"
+
+[dev-dependencies]
+soroban-sdk = { version = "30.0.0", features = ["testutils"] }
+pension-vault = { path = "../pension_vault" }
+test-token = { path = "../test_token" }
