@@ -138,7 +138,13 @@ function u64Arg(value: bigint): xdr.ScVal {
 }
 
 function symbolArg(value: string): xdr.ScVal {
-  const clean = value.trim().slice(0, 32) || 'payout';
+  // Soroban Symbols only allow alphanumeric characters and underscores (max 32).
+  const clean =
+    value
+      .trim()
+      .replace(/[^A-Za-z0-9_]+/g, '_')
+      .replace(/^_+|_+$/g, '')
+      .slice(0, 32) || 'payout';
   return nativeToScVal(clean, { type: 'symbol' });
 }
 
