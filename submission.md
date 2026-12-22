@@ -213,3 +213,103 @@ Record at 1080p, browser 100% zoom. Before recording: connect wallet, claim fauc
 ## 9. Secret safety reminder
 
 Only public data belongs in the submission: contract IDs, public `G…` addresses, tx hashes, RPC URLs, and `.env.example` defaults. Never include Stellar secret keys (`S…`), seed phrases, identity files, or `.env.local`.
+
+---
+
+## 10. X / Twitter thread (9 posts)
+
+All posts are under 280 characters, even counting full URLs. Post as a reply chain.
+
+### 1/9
+```text
+Gig workers get paid piece by piece. No employer pension. No automatic savings. No portable record.
+
+Meet PensionRail - a pension that follows your pay, built on Stellar.
+
+Thread:
+```
+
+### 2/9
+```text
+The problem:
+- No employer plan for riders, drivers, freelancers
+- Saving is manual and easy to postpone
+- Savings records do not travel when you switch platforms
+
+The best time to save is the moment you get paid.
+```
+
+### 3/9
+```text
+PensionRail puts the split at the payment rail.
+
+Set a rate once (default 5%). Every payment through PensionRouter sends the pension slice to your non-custodial PensionVault and the rest to your wallet. Platforms can add a match.
+```
+
+### 4/9
+```text
+Example: $100 payment at 5% + 2% platform match
+
+-> $95 to your wallet
+-> $5 to your pension vault
+-> +$2 match
+= $7 into your future, automatically
+
+Unlocks at retirement. Emergency withdrawal returns 90% and keeps a 10% penalty.
+```
+
+### 5/9
+```text
+Live on Stellar testnet:
+- PensionRouter, PensionVault, prUSD test token + faucet
+- Connect Albedo or Varial, claim 100 test prUSD, send a payment, see real tx links
+- Local value via Reflector fiat oracle with staleness checks
+
+https://pension-rail.vercel.app
+```
+
+### 6/9
+```text
+Verified testnet contracts:
+Vault: CABKGIPASSPL5GJMZ2IWI7JV6WVUGYRKQMYC4UG2FCEKVSJSSZYNE5HS
+Router: CBINZESNBQE4L6VYGH5AG2JLBIJTSPK3FS273WBDP6R2PK2PNZBZU35H
+Token: CBMFAEK6K2TXCVQFUF7DPVCV7LBJGFID2NFQZPXARNBFNJG3H2BHYKD4
+```
+
+### 7/9
+```text
+Built for Stellar:
+- Soroban contracts for split + vault rules
+- SEP-41 stablecoin
+- Reflector fiat FX
+- Stellar Wallets Kit live mode
+- 26 contract tests, 18 unit tests, 4 Playwright e2e tests passing
+
+Testnet only, unaudited, no real funds.
+```
+
+### 8/9
+```text
+Try it:
+1. https://pension-rail.vercel.app/worker
+2. Demo: Simulate income
+3. Live: Connect testnet -> Get 100 test prUSD -> Send test payment
+4. /platform: pay a worker + 2% match
+
+Docs: https://pension-rail.vercel.app/documentation
+```
+
+### 9/9
+```text
+Code + docs:
+https://github.com/Abbagigo13/pension-rail
+https://pension-rail.vercel.app
+
+Built for Stellar Hacks: Full Orbit. Feedback welcome!
+```
+
+**Optional media attachments:**
+- Tweet 1: `brand/logo.png` or `brand/logo-wordmark.png`
+- Tweet 4: screenshot of the split calculator
+- Tweet 5/8: screenshot of live worker passbook showing Reflector FX + tx link
+
